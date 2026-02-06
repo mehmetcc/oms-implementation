@@ -63,6 +63,14 @@ public class AssetService {
                 .toList();
     }
 
+    public BigDecimal getTotalAssetsValue(final String customerId) {
+        return repository.findAll().stream()
+                .filter(asset -> asset.getCustomerId().equals(customerId))
+                .filter(asset -> !asset.getAssetName().equals(CurrencyConstants.TRY))
+                .map(Asset::getTotalSize)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
     public OrderProcessedEvent process(final OrderReceivedEvent event) {
         switch (event) {
             case BuyOrderCreatedReceivedEvent created -> {

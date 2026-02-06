@@ -191,6 +191,22 @@ class AssetServiceTest {
         verify(producer).sendOrderProcessedEvent(any(OrderProcessedEvent.class));
     }
 
+    @Test
+    void testGetTotalAssetsValue_success() {
+        // Arrange
+        Asset asset1 = createSampleAsset("asset1", "AAPL", BigDecimal.valueOf(100), BigDecimal.valueOf(100));
+        Asset asset2 = createSampleAsset("asset2", "GOOG", BigDecimal.valueOf(200), BigDecimal.valueOf(200));
+        Asset asset3 = createSampleAsset("asset3", CurrencyConstants.TRY, BigDecimal.valueOf(500), BigDecimal.valueOf(500));
+        when(assetRepository.findAll()).thenReturn(List.of(asset1, asset2, asset3));
+
+        // Act
+        BigDecimal totalAssetsValue = assetService.getTotalAssetsValue("customer1");
+
+        // Assert
+        assertThat(totalAssetsValue).isEqualByComparingTo(BigDecimal.valueOf(300));
+        verify(assetRepository).findAll();
+    }
+
     private Asset createSampleAsset(String id, String assetName, BigDecimal totalSize, BigDecimal usableSize) {
         return Asset.builder()
                 .id(id)

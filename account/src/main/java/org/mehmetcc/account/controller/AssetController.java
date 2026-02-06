@@ -2,10 +2,7 @@ package org.mehmetcc.account.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.mehmetcc.account.dto.CreateAssetRequest;
-import org.mehmetcc.account.dto.CreateAssetResponse;
-import org.mehmetcc.account.dto.GetAssetResponse;
-import org.mehmetcc.account.dto.ListAssetResponse;
+import org.mehmetcc.account.dto.*;
 import org.mehmetcc.account.service.AssetService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -58,5 +55,18 @@ public class AssetController {
                         .build())
                 .toList();
         return ResponseEntity.ok(new ListAssetResponse(assets));
+    }
+
+    @GetMapping("/total/{customerId}")
+    public ResponseEntity<TotalAssetsResponse> getTotalAssets(@PathVariable final String customerId) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        var isAdmin = auth.getAuthorities().contains(new SimpleGrantedAuthority("ROLE_ADMIN"));
+
+        if (!isAdmin && !customerId.equals(auth.getName())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        var totalAssetsValue = service.getTotalAssetsValue(customerId);
+        return ResponseEntity.ok(new TotalAssetsResponse(customerId, totalAssetsValue));
     }
 }
